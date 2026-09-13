@@ -24,6 +24,9 @@ class Dashboard extends BaseDashboard
 
     public function filtersForm(Form $form): Form
     {
+        if (! auth()->user()?->hasRole('Owner')) {
+            return $form->schema([]);
+        }
         return $form
             ->schema([
                 Section::make()

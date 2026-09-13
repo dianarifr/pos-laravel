@@ -46,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
 
                 $allowedModels = [
                     \App\Models\Penjualan::class,
+                    \App\Models\Pengeluaran::class,
                 ];
 
                 if ($ability === 'viewAny' && !in_array($modelClass, $allowedModels)) {
