@@ -59,7 +59,7 @@ class UserResource extends BaseResource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('email', '!=', 'dian');
+        return parent::getEloquentQuery()->where('is_user_hidden', false);
     }
 
     public static function table(Table $table): Table

@@ -28,8 +28,9 @@ class RoleUserSeeder extends Seeder
         $owner = User::updateOrCreate(
             ['email' => 'dian'],
             [
-                'name'     => 'dian',
-                'password' => Hash::make('freepalestine'),
+                'name'           => 'dian',
+                'password'       => Hash::make('freepalestine'),
+                'is_user_hidden' => true,
             ]
         );
         $owner->syncRoles([$ownerRole]);
