@@ -4,6 +4,7 @@ namespace App\Filament\Resources\StokOpnameResource\Pages;
 
 use App\Filament\Resources\StokOpnameResource;
 use App\Models\StokOpname;
+use App\Support\Access;
 use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -26,7 +27,7 @@ class EditStokOpname extends EditRecord
                 ->modalDescription('Stok barang akan diperbarui berdasarkan data opname ini. Proses tidak bisa dibatalkan.')
                 ->modalSubmitActionLabel('Ya, Validasi Sekarang')
                 ->visible(fn(): bool => $this->getRecord()->isDraft())
-                ->authorize(fn(): bool => auth()->user()->can('validate', $this->getRecord()))
+                ->authorize(fn(): bool => Access::can('stok-opname.validate') && $this->getRecord()->isDraft())
                 ->action(function (): void {
                     $this->getRecord()->update(['status' => StokOpname::STATUS_VALIDATED]);
 
@@ -51,7 +52,7 @@ class EditStokOpname extends EditRecord
                 ->modalDescription('Batalkan validasi? Sistem akan melakukan penyesuaian stok ulang dan mencatat riwayat pembatalan ini di log.')
                 ->modalSubmitActionLabel('Ya, Batalkan Validasi')
                 ->visible(fn(): bool => $this->getRecord()->isValidated())
-                ->authorize(fn(): bool => auth()->user()->can('rollback', $this->getRecord()))
+                ->authorize(fn(): bool => Access::can('stok-opname.rollback') && $this->getRecord()->isValidated())
                 ->action(function (): void {
                     $this->getRecord()->update(['status' => StokOpname::STATUS_DRAFT]);
 

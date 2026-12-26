@@ -5,12 +5,12 @@ namespace App\Filament\Resources;
 use App\Enums\StatusPenjualan;
 use App\Filament\Resources\PenjualanResource\Pages;
 use App\Models\Penjualan;
+use App\Support\Access;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
 use Filament\Notifications\Notification;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-class PenjualanResource extends Resource
+class PenjualanResource extends BaseResource
 {
     protected static ?string $model = Penjualan::class;
 
@@ -34,26 +34,6 @@ class PenjualanResource extends Resource
     protected static ?string $pluralModelLabel = 'History Penjualan';
 
     protected static ?int $navigationSort = 20;
-
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
-    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
-    {
-        return false;
-    }
-
-    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
-    {
-        return false;
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return false;
-    }
 
     public static function form(Form $form): Form
     {
@@ -143,6 +123,7 @@ class PenjualanResource extends Resource
                     ->label('Ekspor Excel / CSV')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('success')
+                    ->authorize(fn (): bool => Access::can('penjualan.export'))
                     ->action(function ($livewire) {
                         $records = $livewire->getFilteredTableQuery()->get();
                         $filename = 'laporan-penjualan-' . now()->format('Y-m-d-His') . '.csv';
@@ -199,7 +180,8 @@ class PenjualanResource extends Resource
                         ->label('Cetak')
                         ->icon('heroicon-o-printer')
                         ->color('gray')
-                        ->visible(fn(Penjualan $record) => ! $record->trashed())
+                        ->visible(fn(Penjualan $record) => ! $record->trashed() && Access::can('penjualan.cetak'))
+                        ->authorize(fn(Penjualan $record): bool => Access::can('penjualan.cetak'))
                         ->url(fn(Penjualan $record): string => route('penjualan.print', $record))
                         ->openUrlInNewTab(),
 
@@ -209,8 +191,9 @@ class PenjualanResource extends Resource
                         ->color('danger')
                         ->visible(
                             fn(Penjualan $record) =>
-                            ! $record->trashed() && Auth::user()?->hasRole('Owner')
+                            ! $record->trashed() && Access::can('penjualan.void')
                         )
+                        ->authorize(fn(Penjualan $record): bool => Access::can('penjualan.void'))
                         ->form([
                             Forms\Components\Textarea::make('void_reason')
                                 ->label('Alasan Pembatalan')
@@ -225,10 +208,10 @@ class PenjualanResource extends Resource
                         ->requiresConfirmation(false)
                         ->action(function (Penjualan $record, array $data): void {
                             // Security check ulang di sisi server
-                            if (! Auth::user()?->hasRole('Owner')) {
+                            if (! Access::can('penjualan.void')) {
                                 Notification::make()
                                     ->title('Akses Ditolak')
-                                    ->body('Hanya Owner yang dapat membatalkan transaksi.')
+                                    ->body('Anda tidak memiliki izin untuk membatalkan transaksi.')
                                     ->danger()
                                     ->send();
                                 return;
@@ -278,7 +261,9 @@ class PenjualanResource extends Resource
                             fn(Penjualan $record) =>
                             ! $record->trashed()
                                 && $record->status === \App\Enums\StatusPenjualan::BelumLunas
+                                && Access::can('penjualan.pelunasan')
                         )
+                        ->authorize(fn(Penjualan $record): bool => Access::can('penjualan.pelunasan'))
                         ->mountUsing(function (Forms\ComponentContainer $form, Penjualan $record): void {
                             $form->fill([
                                 'total_harga'       => $record->total_harga,
@@ -312,6 +297,15 @@ class PenjualanResource extends Resource
                         ->modalHeading('Pelunasan Piutang')
                         ->modalSubmitActionLabel('Simpan Pelunasan')
                         ->action(function (Penjualan $record, array $data): void {
+                            if (! Access::can('penjualan.pelunasan')) {
+                                Notification::make()
+                                    ->title('Akses Ditolak')
+                                    ->body('Anda tidak memiliki izin untuk memproses pelunasan.')
+                                    ->danger()
+                                    ->send();
+                                return;
+                            }
+
                             $nominal = (int) preg_replace('/\D/', '', (string) ($data['nominal_pelunasan'] ?? ''));
 
                             if ($nominal < 1) {

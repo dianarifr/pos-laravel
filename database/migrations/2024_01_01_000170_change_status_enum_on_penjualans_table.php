@@ -7,6 +7,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Step 1: tambah 'belum_lunas' ke enum dulu agar UPDATE tidak error
         DB::statement("ALTER TABLE penjualans MODIFY COLUMN status ENUM('lunas','hutang','belum_lunas') NOT NULL DEFAULT 'lunas'");
 
@@ -19,6 +23,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement("ALTER TABLE penjualans MODIFY COLUMN status ENUM('lunas','belum_lunas','hutang') NOT NULL DEFAULT 'lunas'");
 
         DB::statement("UPDATE penjualans SET status = 'hutang' WHERE status = 'belum_lunas'");

@@ -11,6 +11,7 @@ use App\Filament\Widgets\StatsPenjualanHariIni;
 use App\Filament\Widgets\TrendOmsetChart;
 use App\Filament\Widgets\ProdukTerlarisHariIni;
 use App\Filament\Widgets\ProdukStokKritis;
+use App\Support\Access;
 
 class Dashboard extends BaseDashboard
 {
@@ -24,7 +25,7 @@ class Dashboard extends BaseDashboard
 
     public function filtersForm(Form $form): Form
     {
-        if (! auth()->user()?->hasRole('Owner')) {
+        if (! Access::can('dashboard.filter')) {
             return $form->schema([]);
         }
         return $form
@@ -49,7 +50,7 @@ class Dashboard extends BaseDashboard
 
     public function getWidgets(): array
     {
-        if (auth()->user()?->hasRole('Owner')) {
+        if (Access::can('dashboard.view')) {
             return [
                 StatsPenjualanHariIni::class,
                 TrendOmsetChart::class,

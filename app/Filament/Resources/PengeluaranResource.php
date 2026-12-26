@@ -5,16 +5,15 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\PengeluaranResource\Pages;
 use App\Models\JenisPengeluaran;
 use App\Models\Pengeluaran;
+use App\Support\Access;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Illuminate\Support\Facades\Auth;
 
-class PengeluaranResource extends Resource
+class PengeluaranResource extends BaseResource
 {
     protected static ?string $model = Pengeluaran::class;
 
@@ -132,6 +131,7 @@ class PengeluaranResource extends Resource
                     ->label('Ekspor Excel / CSV')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('success')
+                    ->authorize(fn (): bool => Access::can('pengeluaran.export'))
                     ->action(function ($livewire) {
                         $records = $livewire->getFilteredTableQuery()->get();
                         $filename = 'laporan-pengeluaran-' . now()->format('Y-m-d-His') . '.csv';

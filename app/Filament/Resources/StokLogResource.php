@@ -6,11 +6,10 @@ use App\Filament\Resources\StokLogResource\Pages;
 use App\Models\Barang;
 use App\Models\StokLog;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class StokLogResource extends Resource
+class StokLogResource extends BaseResource
 {
     protected static ?string $model = StokLog::class;
 

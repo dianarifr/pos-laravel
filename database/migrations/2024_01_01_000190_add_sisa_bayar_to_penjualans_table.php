@@ -12,12 +12,7 @@ return new class extends Migration
             $table->decimal('sisa_bayar', 15, 2)->default(0)->after('nominal_bayar');
         });
 
-        // Isi nilai sisa_bayar untuk data existing berdasarkan status
-        \Illuminate\Support\Facades\DB::statement("
-            UPDATE penjualans
-            SET sisa_bayar = GREATEST(0, total_harga - nominal_bayar)
-            WHERE deleted_at IS NULL
-        ");
+        $this->updateExistingSisaBayar();
     }
 
     public function down(): void
@@ -25,5 +20,25 @@ return new class extends Migration
         Schema::table('penjualans', function (Blueprint $table) {
             $table->dropColumn('sisa_bayar');
         });
+    }
+
+    private function updateExistingSisaBayar(): void
+    {
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'sqlite') {
+            \Illuminate\Support\Facades\DB::statement("
+                UPDATE penjualans
+                SET sisa_bayar = MAX(0, total_harga - nominal_bayar)
+                WHERE deleted_at IS NULL
+            ");
+
+            return;
+        }
+
+        // Isi nilai sisa_bayar untuk data existing berdasarkan status
+        \Illuminate\Support\Facades\DB::statement("
+            UPDATE penjualans
+            SET sisa_bayar = GREATEST(0, total_harga - nominal_bayar)
+            WHERE deleted_at IS NULL
+        ");
     }
 };

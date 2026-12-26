@@ -9,8 +9,13 @@ Route::get('/', function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/kasir', \App\Livewire\KasirPos::class)->name('kasir');
-    Route::get('/penjualan/{penjualan}/print', PenjualanPrintController::class)->name('penjualan.print');
+    Route::get('/kasir', \App\Livewire\KasirPos::class)
+        ->middleware('can:kasir.access')
+        ->name('kasir');
+
+    Route::get('/penjualan/{penjualan}/print', PenjualanPrintController::class)
+        ->middleware('can:penjualan.cetak')
+        ->name('penjualan.print');
 });
 
 Route::get('/login', function () {

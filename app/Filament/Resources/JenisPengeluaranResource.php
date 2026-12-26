@@ -6,11 +6,10 @@ use App\Filament\Resources\JenisPengeluaranResource\Pages;
 use App\Models\JenisPengeluaran;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class JenisPengeluaranResource extends Resource
+class JenisPengeluaranResource extends BaseResource
 {
     protected static ?string $model = JenisPengeluaran::class;
 

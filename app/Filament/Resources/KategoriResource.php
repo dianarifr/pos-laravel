@@ -6,11 +6,10 @@ use App\Filament\Resources\KategoriResource\Pages;
 use App\Models\Kategori;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class KategoriResource extends Resource
+class KategoriResource extends BaseResource
 {
     protected static ?string $model = Kategori::class;
 

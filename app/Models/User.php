@@ -7,10 +7,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Permission\Traits\HasRoles;
+use App\Support\Access;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Filament\Models\Contracts\HasAvatar;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements FilamentUser, HasAvatar
 {
@@ -22,9 +23,6 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             ? Storage::url($this->profile_picture)
             : null;
     }
-
-    const ROLE_OWNER = 'Owner';
-    const ROLE_ADMIN = 'Admin';
 
     protected $fillable = [
         'name',
@@ -49,6 +47,6 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasAnyRole([self::ROLE_ADMIN, self::ROLE_OWNER]);
+        return Access::can('panel.access', $this);
     }
 }

@@ -8,11 +8,10 @@ use App\Models\Kategori;
 use App\Models\Unit;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class BarangResource extends Resource
+class BarangResource extends BaseResource
 {
     protected static ?string $model = Barang::class;
 

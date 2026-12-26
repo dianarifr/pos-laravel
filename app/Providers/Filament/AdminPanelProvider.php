@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
+use App\Support\Access;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -38,12 +39,22 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 CustomDashboard::class,
             ])
+            ->navigationGroups([
+                'Kasir',
+                'Master Data',
+                'Transaksi',
+                'Inventori',
+                'Keuangan',
+                'Manajemen',
+                'Pengaturan',
+            ])
             ->navigationItems([
                 NavigationItem::make('Kasir POS')
                     ->url(fn() => route('kasir'))
                     ->icon('heroicon-o-computer-desktop')
                     ->group('Kasir')
                     ->sort(0)
+                    ->visible(fn() => Access::can('kasir.access'))
                     ->openUrlInNewTab(),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')

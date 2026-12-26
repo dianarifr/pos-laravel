@@ -6,12 +6,11 @@ use App\Filament\Resources\UserResource\Pages;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-class UserResource extends Resource
+class UserResource extends BaseResource
 {
     protected static ?string $model = User::class;
     protected static ?string $navigationIcon = 'heroicon-o-users';
@@ -45,6 +44,7 @@ class UserResource extends Resource
             Forms\Components\Select::make('roles')
                 ->label('Role Akses')
                 ->relationship('roles', 'name')
+                ->multiple()
                 ->preload()
                 ->required(),
             Forms\Components\FileUpload::make('profile_picture')

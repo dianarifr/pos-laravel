@@ -6,11 +6,10 @@ use App\Filament\Resources\UnitResource\Pages;
 use App\Models\Unit;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
-class UnitResource extends Resource
+class UnitResource extends BaseResource
 {
     protected static ?string $model = Unit::class;
 

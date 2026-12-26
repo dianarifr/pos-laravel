@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\Customer;
 use App\Models\Penjualan;
 use App\Models\PenjualanDetail;
+use App\Support\Access;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
@@ -34,6 +35,8 @@ class KasirPos extends Component
 
     public function mount(): void
     {
+        abort_unless(Access::can('kasir.access'), 403);
+
         $this->noFaktur = $this->generateNoFaktur();
     }
 

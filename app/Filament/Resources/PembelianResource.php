@@ -6,12 +6,12 @@ use App\Filament\Resources\PembelianResource\Pages;
 use App\Models\Barang;
 use App\Models\Pembelian;
 use App\Models\Supplier;
+use App\Support\Access;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
 use Filament\Notifications\Notification;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-class PembelianResource extends Resource
+class PembelianResource extends BaseResource
 {
     protected static ?string $model = Pembelian::class;
 
@@ -34,21 +34,6 @@ class PembelianResource extends Resource
     protected static ?string $pluralModelLabel = 'Pembelian Barang';
 
     protected static ?int $navigationSort = 10;
-
-    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
-    {
-        return false;
-    }
-
-    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
-    {
-        return false;
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return false;
-    }
 
     public static function form(Form $form): Form
     {
@@ -266,6 +251,7 @@ class PembelianResource extends Resource
                     ->label('Ekspor Excel / CSV')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('success')
+                    ->authorize(fn (): bool => Access::can('pembelian.export'))
                     ->action(function ($livewire) {
                         $records = $livewire->getFilteredTableQuery()->get();
                         $filename = 'laporan-pembelian-' . now()->format('Y-m-d-His') . '.csv';
@@ -311,7 +297,8 @@ class PembelianResource extends Resource
                     ->label('Batalkan')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
-                    ->visible(fn(Pembelian $record) => ! $record->trashed() && Auth::user()?->hasRole('Owner'))
+                    ->visible(fn(Pembelian $record) => ! $record->trashed() && Access::can('pembelian.void'))
+                    ->authorize(fn(Pembelian $record): bool => Access::can('pembelian.void'))
                     ->form([
                         Forms\Components\Textarea::make('void_reason')
                             ->label('Alasan Pembatalan')
@@ -323,10 +310,10 @@ class PembelianResource extends Resource
                     ->modalDescription('Hati-hati! Pembatalan ini akan mengurangi stok barang secara otomatis. Pastikan barang memang dikembalikan atau tidak jadi diterima.')
                     ->modalSubmitActionLabel('Ya, Batalkan Pembelian')
                     ->action(function (Pembelian $record, array $data): void {
-                        if (! Auth::user()?->hasRole('Owner')) {
+                        if (! Access::can('pembelian.void')) {
                             Notification::make()
                                 ->title('Akses Ditolak')
-                                ->body('Hanya Owner yang dapat membatalkan pembelian.')
+                                ->body('Anda tidak memiliki izin untuk membatalkan pembelian.')
                                 ->danger()
                                 ->send();
                             return;

@@ -5,17 +5,17 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\StokOpnameResource\Pages;
 use App\Models\Barang;
 use App\Models\StokOpname;
+use App\Support\Access;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Filament\Notifications\Notification;
-use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
-class StokOpnameResource extends Resource
+class StokOpnameResource extends BaseResource
 {
     protected static ?string $model = StokOpname::class;
 
@@ -178,7 +178,7 @@ class StokOpnameResource extends Resource
                     ->modalDescription('Stok barang akan diperbarui berdasarkan data opname ini. Proses tidak bisa dibatalkan.')
                     ->modalSubmitActionLabel('Ya, Validasi Sekarang')
                     ->visible(fn(StokOpname $record): bool => $record->isDraft())
-                    ->authorize(fn(StokOpname $record): bool => auth()->user()->can('validate', $record))
+                    ->authorize(fn(StokOpname $record): bool => Access::can('stok-opname.validate') && $record->isDraft())
                     ->action(function (StokOpname $record): void {
                         $record->update(['status' => StokOpname::STATUS_VALIDATED]);
 
@@ -198,7 +198,7 @@ class StokOpnameResource extends Resource
                     ->modalDescription('Batalkan validasi? Sistem akan melakukan penyesuaian stok ulang dan mencatat riwayat pembatalan ini di log.')
                     ->modalSubmitActionLabel('Ya, Batalkan Validasi')
                     ->visible(fn(StokOpname $record): bool => $record->isValidated())
-                    ->authorize(fn(StokOpname $record): bool => auth()->user()->can('rollback', $record))
+                    ->authorize(fn(StokOpname $record): bool => Access::can('stok-opname.rollback') && $record->isValidated())
                     ->action(function (StokOpname $record): void {
                         $record->update(['status' => StokOpname::STATUS_DRAFT]);
 
@@ -223,12 +223,12 @@ class StokOpnameResource extends Resource
 
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()->can('update', $record);
+        return Access::can('stok-opname.update') && ! $record->isValidated();
     }
 
     public static function canDelete(Model $record): bool
     {
-        return auth()->user()->can('delete', $record);
+        return Access::can('stok-opname.delete') && $record->isDraft();
     }
 
     public static function getRelations(): array
